@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage student details and daily attendance.">
+    <title>Student Attendance | Attendly</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="#dashboard" aria-label="Attendly dashboard">
+                <span class="brand-mark" aria-hidden="true">A</span>
+                <span class="brand-name">Attendly<span>STUDENT PORTAL</span></span>
+            </a>
+
+            <p class="nav-label">WORKSPACE</p>
+            <nav class="side-nav" aria-label="Main navigation">
+                <a class="nav-link active" href="#dashboard">
+                    <span class="nav-icon" aria-hidden="true">⌂</span>
+                    Dashboard
+                </a>
+                <a class="nav-link" href="#attendance">
+                    <span class="nav-icon" aria-hidden="true">▦</span>
+                    Attendance
+                </a>
+            </nav>
+
+            <div class="sidebar-note">
+                <span class="note-icon" aria-hidden="true">✓</span>
+                <p>Keep your class organized, one day at a time.</p>
+            </div>
+            <p class="sidebar-footer">Attendance made simple</p>
+        </aside>
+
+        <main class="main-content" id="dashboard">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">OVERVIEW</p>
+                    <h1>Student attendance</h1>
+                </div>
+                <div class="today-badge">
+                    <span class="today-dot" aria-hidden="true"></span>
+                    <span id="today-label">Today</span>
+                    <time id="today-date"></time>
+                </div>
+            </header>
+
+            <section class="welcome-card" aria-labelledby="welcome-title">
+                <div class="welcome-copy">
+                    <p class="welcome-kicker">YOUR CLASSROOM, AT A GLANCE</p>
+                    <h2 id="welcome-title">Make every school day count.</h2>
+                    <p>Add your students and take attendance for any date.</p>
+                </div>
+                <div class="welcome-art" aria-hidden="true">
+                    <span class="art-circle circle-one"></span>
+                    <span class="art-circle circle-two"></span>
+                    <span class="art-card">
+                        <span class="art-check">✓</span>
+                        <span class="art-lines"></span>
+                    </span>
+                </div>
+                <button class="button button-light welcome-action" id="add-student-button" type="button">
+                    <span aria-hidden="true">+</span> Add student
+                </button>
+            </section>
+
+            <section class="summary-grid" aria-label="Attendance summary">
+                <article class="summary-card">
+                    <div class="summary-icon icon-indigo" aria-hidden="true">♙</div>
+                    <div>
+                        <p>Total students</p>
+                        <strong id="total-count">0</strong>
+                    </div>
+                    <span class="summary-accent accent-indigo"></span>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-icon icon-green" aria-hidden="true">✓</div>
+                    <div>
+                        <p>Present</p>
+                        <strong id="present-count">0</strong>
+                    </div>
+                    <span class="summary-accent accent-green"></span>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-icon icon-red" aria-hidden="true">×</div>
+                    <div>
+                        <p>Absent</p>
+                        <strong id="absent-count">0</strong>
+                    </div>
+                    <span class="summary-accent accent-red"></span>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-icon icon-amber" aria-hidden="true">◷</div>
+                    <div>
+                        <p>Not marked</p>
+                        <strong id="unmarked-count">0</strong>
+                    </div>
+                    <span class="summary-accent accent-amber"></span>
+                </article>
+            </section>
+
+            <section class="attendance-panel" id="attendance" aria-labelledby="attendance-title">
+                <div class="panel-heading">
+                    <div>
+                        <h2 id="attendance-title">Class register</h2>
+                        <p>Manage student details and daily attendance.</p>
+                    </div>
+                    <button class="button button-primary panel-add-button" id="panel-add-button" type="button">
+                        <span aria-hidden="true">+</span> Add student
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <label class="date-field" for="attendance-date">
+                        <span>Attendance date</span>
+                        <input id="attendance-date" type="date">
+                    </label>
+                    <label class="search-field" for="student-search">
+                        <span class="visually-hidden">Search students</span>
+                        <span class="search-icon" aria-hidden="true">⌕</span>
+                        <input id="student-search" type="search" placeholder="Search name, ID or roll no">
+                    </label>
+                </div>
+
+                <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Student</th>
+                                <th scope="col">Student ID</th>
+                                <th scope="col">Age</th>
+                                <th scope="col">Roll no.</th>
+                                <th scope="col">Attendance</th>
+                                <th scope="col" aria-label="Actions"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-rows"></tbody>
+                    </table>
+                </div>
+                <p class="storage-note">Your student list and attendance are saved in this browser.</p>
+            </section>
+        </main>
+    </div>
+
+    <dialog class="student-dialog" id="student-dialog" aria-labelledby="dialog-title">
+        <form id="student-form">
+            <div class="dialog-heading">
+                <div>
+                    <p class="eyebrow">STUDENT DETAILS</p>
+                    <h2 id="dialog-title">Add a student</h2>
+                </div>
+                <button class="icon-button" id="dialog-close" type="button" aria-label="Close form">×</button>
+            </div>
+
+            <label class="form-field" for="student-name">
+                Student name
+                <input id="student-name" name="name" type="text" maxlength="80" autocomplete="name" required>
+            </label>
+            <div class="form-row">
+                <label class="form-field" for="student-id">
+                    Student ID
+                    <input id="student-id" name="studentId" type="text" maxlength="30" required>
+                </label>
+                <label class="form-field" for="student-roll">
+                    Roll number
+                    <input id="student-roll" name="rollNo" type="text" maxlength="30" required>
+                </label>
+            </div>
+            <label class="form-field" for="student-age">
+                Age
+                <input id="student-age" name="age" type="number" min="1" max="120" inputmode="numeric" required>
+            </label>
+            <p class="form-error" id="form-error" role="alert"></p>
+            <div class="dialog-actions">
+                <button class="button button-secondary" id="dialog-cancel" type="button">Cancel</button>
+                <button class="button button-primary" type="submit">Save student</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>
