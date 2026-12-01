@@ -79,6 +79,31 @@
             color: var(--blue) !important;
         }
 
+        .cart-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--blue);
+            border-radius: 5px;
+            padding: 10px 14px;
+            color: var(--blue);
+            background: white;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .cart-count {
+            min-width: 22px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            color: white;
+            background: var(--blue);
+            text-align: center;
+            font-size: 0.78rem;
+        }
+
         .hero {
             min-height: 500px;
             background:
@@ -218,6 +243,127 @@
             text-decoration: none;
         }
 
+        .add-to-cart {
+            display: inline-block;
+            margin-top: 16px;
+            border: 0;
+            padding: 0;
+            color: var(--blue);
+            background: transparent;
+            font: inherit;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .add-to-cart:hover,
+        .add-to-cart:focus-visible,
+        .cart-btn:hover,
+        .cart-btn:focus-visible {
+            text-decoration: underline;
+        }
+
+        .cart-dialog {
+            width: min(520px, calc(100% - 32px));
+            max-height: min(80vh, 640px);
+            border: 0;
+            border-radius: 12px;
+            padding: 0;
+            color: var(--text);
+            box-shadow: 0 24px 70px rgba(0, 24, 67, 0.3);
+        }
+
+        .cart-dialog::backdrop { background: rgba(11, 31, 58, 0.62); }
+
+        .cart-content { padding: 26px; }
+
+        .cart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .cart-header h2 { margin: 0; color: var(--navy); }
+
+        .cart-close {
+            border: 0;
+            padding: 4px 8px;
+            color: var(--text);
+            background: transparent;
+            font-size: 1.6rem;
+            cursor: pointer;
+        }
+
+        .cart-empty { margin: 24px 0; color: #718096; }
+
+        .cart-items {
+            display: grid;
+            gap: 12px;
+            max-height: 45vh;
+            margin: 20px 0;
+            padding: 0;
+            overflow-y: auto;
+            list-style: none;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            border-bottom: 1px solid #e4eaf2;
+            padding: 0 0 12px;
+        }
+
+        .cart-item-name { color: var(--navy); font-weight: 700; }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart-item-controls button,
+        .cart-clear {
+            border: 1px solid #ccd7e5;
+            border-radius: 4px;
+            padding: 5px 9px;
+            color: var(--blue);
+            background: white;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .cart-item-controls .cart-remove {
+            border: 0;
+            color: #a12c2c;
+            text-decoration: underline;
+        }
+
+        .cart-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-top: 1px solid #e4eaf2;
+            padding-top: 16px;
+        }
+
+        .cart-clear:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
         .trust {
             background: var(--light);
             padding: 55px 20px;
@@ -258,9 +404,17 @@
         }
 
         @media (max-width: 540px) {
-            nav { width: calc(100% - 24px); }
+            header { height: auto; min-height: 76px; }
+            nav {
+                width: calc(100% - 24px);
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 12px 0;
+            }
             .logo { font-size: 1.05rem; }
+            .nav-links { width: 100%; justify-content: flex-end; gap: 8px; }
             .login-btn { padding: 9px 12px; }
+            .cart-btn { padding: 9px 12px; }
             .hero, .hero-inner { min-height: 440px; }
             .hero-inner { width: calc(100% - 32px); }
             .hero h1 { font-size: 2.55rem; }
@@ -270,6 +424,8 @@
                 margin-top: -30px;
             }
             .stats { grid-template-columns: 1fr; gap: 28px; }
+            .cart-content { padding: 20px; }
+            .cart-item { align-items: flex-start; flex-direction: column; gap: 10px; }
         }
     </style>
 </head>
@@ -286,6 +442,9 @@
                 <a href="#products">Insurance</a>
                 <a href="#products">Investments</a>
                 <a class="login-btn" href="#">Customer Login</a>
+                <button class="cart-btn" id="cart-open" type="button" aria-haspopup="dialog" aria-controls="cart-dialog" aria-label="Open cart, 0 items">
+                    Cart <span class="cart-count" id="cart-count" aria-live="polite">0</span>
+                </button>
             </div>
         </nav>
     </header>
@@ -304,30 +463,30 @@
             </div>
         </section>
 
-        <section class="products" id="products">
-            <article class="card">
+        <section class="products" id="products" aria-label="Financial products">
+            <article class="card" data-product-id="personal-loan">
                 <div class="icon">₹</div>
                 <h3>Personal Loan</h3>
                 <p>Quick and flexible funding for your everyday needs and special moments.</p>
-                <a href="#">Check eligibility →</a>
+                <button class="add-to-cart" type="button" data-product-id="personal-loan">Add to cart +</button>
             </article>
-            <article class="card">
+            <article class="card" data-product-id="credit-card">
                 <div class="icon">%</div>
                 <h3>Credit Card</h3>
                 <p>Enjoy rewards, cashback and convenient EMI options on every purchase.</p>
-                <a href="#">View cards →</a>
+                <button class="add-to-cart" type="button" data-product-id="credit-card">Add to cart +</button>
             </article>
-            <article class="card">
+            <article class="card" data-product-id="insurance">
                 <div class="icon">+</div>
                 <h3>Insurance</h3>
                 <p>Protect your health, family and future with plans for every stage of life.</p>
-                <a href="#">Explore plans →</a>
+                <button class="add-to-cart" type="button" data-product-id="insurance">Add to cart +</button>
             </article>
-            <article class="card">
+            <article class="card" data-product-id="investments">
                 <div class="icon">↗</div>
                 <h3>Investments</h3>
                 <p>Grow your wealth with simple digital investment and savings solutions.</p>
-                <a href="#">Start investing →</a>
+                <button class="add-to-cart" type="button" data-product-id="investments">Add to cart +</button>
             </article>
         </section>
 
@@ -341,6 +500,23 @@
         </section>
     </main>
 
+    <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2 id="cart-title">Your selected products</h2>
+                <button class="cart-close" id="cart-close" type="button" aria-label="Close cart">×</button>
+            </div>
+            <p class="cart-empty" id="cart-empty">Your cart is empty. Add a product to get started.</p>
+            <ul class="cart-items" id="cart-items" aria-live="polite"></ul>
+            <div class="cart-footer">
+                <span id="cart-summary">0 products selected</span>
+                <button class="cart-clear" id="cart-clear" type="button" disabled>Clear cart</button>
+            </div>
+        </div>
+    </dialog>
+
     <footer>© 2026 Financial Services Website Concept. Created by Yash. All rights reserved.</footer>
+    <p class="visually-hidden" id="cart-status" aria-live="polite"></p>
+    <script src="app.js" defer></script>
 </body>
 </html>
