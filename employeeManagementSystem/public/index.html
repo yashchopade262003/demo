@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A local employee management dashboard for HR records, attendance, leave, promotions, and payslips.">
+    <title>PeopleDesk | Employee Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="#" data-page-link="dashboard" aria-label="PeopleDesk dashboard">
+                <span class="brand-mark" aria-hidden="true">P</span>
+                <span class="brand-copy">PeopleDesk<span>PEOPLE OPERATIONS</span></span>
+            </a>
+
+            <p class="nav-caption">WORKSPACE</p>
+            <nav class="main-nav" aria-label="Main navigation">
+                <button class="nav-link active" type="button" data-page-link="dashboard">
+                    <span class="nav-symbol" aria-hidden="true">▦</span> Dashboard
+                </button>
+                <button class="nav-link" type="button" data-page-link="employees">
+                    <span class="nav-symbol" aria-hidden="true">♙</span> Employees
+                </button>
+                <button class="nav-link" type="button" data-page-link="attendance">
+                    <span class="nav-symbol" aria-hidden="true">◷</span> Attendance
+                </button>
+                <button class="nav-link" type="button" data-page-link="leaves">
+                    <span class="nav-symbol" aria-hidden="true">✳</span> Leave requests
+                    <span class="nav-badge" id="pending-leave-badge">0</span>
+                </button>
+                <button class="nav-link" type="button" data-page-link="promotions">
+                    <span class="nav-symbol" aria-hidden="true">↗</span> Promotions
+                </button>
+                <button class="nav-link" type="button" data-page-link="payroll">
+                    <span class="nav-symbol" aria-hidden="true">₹</span> Payroll &amp; payslips
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span class="local-indicator"></span>
+                <span>Private local workspace</span>
+            </div>
+        </aside>
+
+        <div class="main-shell">
+            <header class="topbar">
+                <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+                <div class="page-heading">
+                    <p class="eyebrow">PEOPLE OPERATIONS</p>
+                    <h1 id="page-title">Dashboard</h1>
+                </div>
+                <div class="topbar-right">
+                    <span class="connection-status" id="connection-status">
+                        <span class="status-dot"></span>
+                        Connecting to MySQL
+                    </span>
+                    <span class="today-chip" id="today-chip"></span>
+                </div>
+            </header>
+
+            <main class="content">
+                <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+                <section class="page-view active" id="page-dashboard" data-page-view="dashboard">
+                    <div class="hero-panel">
+                        <div class="hero-content">
+                            <span class="hero-kicker">YOUR TEAM, IN GOOD HANDS</span>
+                            <h2>Make people management feel simple.</h2>
+                            <p>One calm workspace for your team, time off, growth, and monthly pay.</p>
+                            <button class="button button-white" type="button" data-page-link="employees">View employees <span aria-hidden="true">→</span></button>
+                        </div>
+                        <div class="hero-illustration" aria-hidden="true">
+                            <span class="hero-orbit orbit-a"></span>
+                            <span class="hero-orbit orbit-b"></span>
+                            <span class="hero-document"><span>✓</span><i></i><i></i><i></i></span>
+                            <span class="hero-sparkle sparkle-a">✦</span>
+                            <span class="hero-sparkle sparkle-b">✧</span>
+                        </div>
+                    </div>
+
+                    <div class="section-title-row">
+                        <div>
+                            <p class="eyebrow">AT A GLANCE</p>
+                            <h2>Team overview</h2>
+                        </div>
+                        <span class="subtle-text" id="dashboard-date"></span>
+                    </div>
+
+                    <div class="metric-grid">
+                        <article class="metric-card">
+                            <span class="metric-icon metric-purple" aria-hidden="true">♙</span>
+                            <div><p>Active employees</p><strong id="metric-employees">0</strong></div>
+                            <span class="metric-line line-purple"></span>
+                        </article>
+                        <article class="metric-card">
+                            <span class="metric-icon metric-green" aria-hidden="true">✓</span>
+                            <div><p>Present today</p><strong id="metric-present">0</strong></div>
+                            <span class="metric-line line-green"></span>
+                        </article>
+                        <article class="metric-card">
+                            <span class="metric-icon metric-amber" aria-hidden="true">✳</span>
+                            <div><p>Pending leave</p><strong id="metric-leaves">0</strong></div>
+                            <span class="metric-line line-amber"></span>
+                        </article>
+                        <article class="metric-card">
+                            <span class="metric-icon metric-blue" aria-hidden="true">₹</span>
+                            <div><p>This month's net payroll</p><strong class="metric-money" id="metric-payroll">₹0.00</strong></div>
+                            <span class="metric-line line-blue"></span>
+                        </article>
+                    </div>
+
+                    <div class="dashboard-lower">
+                        <section class="panel quick-panel">
+                            <div class="panel-heading">
+                                <div><h2>Quick actions</h2><p>Jump into your team's workflow.</p></div>
+                            </div>
+                            <div class="quick-actions">
+                                <button class="quick-action" type="button" data-page-link="employees"><span class="quick-icon purple">+</span><span><strong>Add an employee</strong><small>Create a team profile</small></span><b>→</b></button>
+                                <button class="quick-action" type="button" data-page-link="attendance"><span class="quick-icon green">✓</span><span><strong>Record attendance</strong><small>Update today's register</small></span><b>→</b></button>
+                                <button class="quick-action" type="button" data-page-link="payroll"><span class="quick-icon blue">₹</span><span><strong>Prepare payslip</strong><small>Review monthly pay</small></span><b>→</b></button>
+                            </div>
+                        </section>
+                        <section class="panel policy-panel">
+                            <span class="policy-icon" aria-hidden="true">✦</span>
+                            <p class="eyebrow">PAYROLL NOTE</p>
+                            <h2>Clear, manual pay components.</h2>
+                            <p>Gross pay is base salary plus allowances. Enter deductions yourself; no tax or statutory rules are assumed.</p>
+                            <button class="text-link" type="button" data-page-link="payroll">Open payroll <span aria-hidden="true">→</span></button>
+                        </section>
+                    </div>
+                </section>
+
+                <section class="page-view" id="page-employees" data-page-view="employees" hidden>
+                    <div class="page-intro-row">
+                        <div><p class="eyebrow">YOUR PEOPLE</p><h2>Employee directory</h2><p class="subtle-text">Keep employee profiles and current compensation up to date.</p></div>
+                        <button class="button button-primary" id="add-employee-button" type="button"><span aria-hidden="true">+</span> Add employee</button>
+                    </div>
+                    <section class="panel table-panel">
+                        <div class="table-toolbar">
+                            <label class="search-box"><span aria-hidden="true">⌕</span><span class="visually-hidden">Search employees</span><input id="employee-search" type="search" placeholder="Search name or email"></label>
+                            <label class="checkbox-label"><input id="include-inactive" type="checkbox"> Include inactive</label>
+                        </div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>ID</th><th>Employee</th><th>Age</th><th>Email</th><th>Title</th><th>Base salary</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+                                <tbody id="employee-rows"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <section class="page-view" id="page-attendance" data-page-view="attendance" hidden>
+                    <div class="page-intro-row">
+                        <div><p class="eyebrow">TIME &amp; PRESENCE</p><h2>Attendance register</h2><p class="subtle-text">Record a daily status and optional work times for each active employee.</p></div>
+                        <label class="compact-field">Work date<input id="attendance-date" type="date"></label>
+                    </div>
+                    <section class="panel table-panel">
+                        <div class="panel-heading"><div><h3>Daily attendance</h3><p>Save each employee's entry for the selected date.</p></div></div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>Employee</th><th>Status</th><th>Check in</th><th>Check out</th><th></th></tr></thead>
+                                <tbody id="attendance-rows"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <section class="page-view" id="page-leaves" data-page-view="leaves" hidden>
+                    <div class="page-intro-row">
+                        <div><p class="eyebrow">TIME OFF</p><h2>Leave requests</h2><p class="subtle-text">Review requests and record decisions. No automatic leave balance is applied.</p></div>
+                    </div>
+                    <section class="panel form-panel">
+                        <div class="panel-heading"><div><h3>Record a leave request</h3><p>Requests begin in pending status.</p></div></div>
+                        <form class="inline-form" id="leave-form">
+                            <label>Employee<select id="leave-employee" required></select></label>
+                            <label>Leave type<select id="leave-type" required><option value="Annual">Annual</option><option value="Sick">Sick</option><option value="Personal">Personal</option><option value="Other">Other</option></select></label>
+                            <label>From<input id="leave-start" type="date" required></label>
+                            <label>To<input id="leave-end" type="date" required></label>
+                            <label class="wide-field">Reason<input id="leave-reason" type="text" maxlength="1000" required placeholder="Add a short reason"></label>
+                            <button class="button button-primary" type="submit">Submit request</button>
+                        </form>
+                    </section>
+                    <section class="panel table-panel spaced-panel">
+                        <div class="panel-heading"><div><h3>Request history</h3><p>Approve or reject pending requests.</p></div></div>
+                        <div class="table-scroll"><table><thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody id="leave-rows"></tbody></table></div>
+                    </section>
+                </section>
+
+                <section class="page-view" id="page-promotions" data-page-view="promotions" hidden>
+                    <div class="page-intro-row">
+                        <div><p class="eyebrow">CAREER GROWTH</p><h2>Promotions</h2><p class="subtle-text">Keep a history of role changes and explicitly entered salary adjustments.</p></div>
+                    </div>
+                    <section class="panel form-panel">
+                        <div class="panel-heading"><div><h3>Record a promotion</h3><p>New title takes effect on the selected date. Salary changes are optional.</p></div></div>
+                        <form class="inline-form" id="promotion-form">
+                            <label>Employee<select id="promotion-employee" required></select></label>
+                            <label>New title<input id="promotion-title" type="text" maxlength="120" required placeholder="e.g. Team Lead"></label>
+                            <label>Effective date<input id="promotion-date" type="date" required></label>
+                            <label>New base salary <span class="optional">(optional)</span><input id="promotion-salary" type="number" min="0" step="0.01" placeholder="Leave blank to keep current"></label>
+                            <label class="wide-field">Notes<input id="promotion-notes" type="text" maxlength="1000" placeholder="Optional details"></label>
+                            <button class="button button-primary" type="submit">Save promotion</button>
+                        </form>
+                    </section>
+                    <section class="panel table-panel spaced-panel">
+                        <div class="panel-heading"><div><h3>Promotion history</h3><p>Changes are kept as a permanent employee record.</p></div></div>
+                        <div class="table-scroll"><table><thead><tr><th>Employee</th><th>Previous title</th><th>New title</th><th>Effective</th><th>Salary change</th><th>State</th></tr></thead><tbody id="promotion-rows"></tbody></table></div>
+                    </section>
+                </section>
+
+                <section class="page-view" id="page-payroll" data-page-view="payroll" hidden>
+                    <div class="page-intro-row">
+                        <div><p class="eyebrow">COMPENSATION</p><h2>Payroll &amp; payslips</h2><p class="subtle-text">Prepare monthly payslips with manually entered allowances and deductions.</p></div>
+                    </div>
+                    <section class="panel form-panel">
+                        <div class="panel-heading"><div><h3>Generate a payslip</h3><p>Gross = base salary + allowances. Net = gross - deductions.</p></div></div>
+                        <form class="inline-form payroll-form" id="payroll-form">
+                            <label>Employee<select id="payroll-employee" required></select></label>
+                            <label>Pay month<input id="payroll-month" type="month" required></label>
+                            <label>Base salary<input id="payroll-base" type="number" min="0" step="0.01" required></label>
+                            <label>Allowances<input id="payroll-allowances" type="number" min="0" step="0.01" value="0" required></label>
+                            <label>Deductions<input id="payroll-deductions" type="number" min="0" step="0.01" value="0" required></label>
+                            <button class="button button-primary" type="submit">Generate payslip</button>
+                        </form>
+                    </section>
+                    <section class="panel table-panel spaced-panel">
+                        <div class="panel-heading"><div><h3>Payslip history</h3><p>Each employee can have one saved payslip per month.</p></div><label class="compact-field">Filter month<input id="payroll-filter-month" type="month"></label></div>
+                        <div class="table-scroll"><table><thead><tr><th>Employee</th><th>Pay month</th><th>Gross</th><th>Deductions</th><th>Net pay</th><th></th></tr></thead><tbody id="payroll-rows"></tbody></table></div>
+                    </section>
+                </section>
+
+                <footer class="app-footer">PeopleDesk <span>·</span> Local employee management</footer>
+            </main>
+        </div>
+    </div>
+
+    <dialog class="modal" id="employee-dialog" aria-labelledby="employee-dialog-title">
+        <form id="employee-form">
+            <div class="modal-heading"><div><p class="eyebrow">EMPLOYEE PROFILE</p><h2 id="employee-dialog-title">Add employee</h2></div><button class="icon-button" id="employee-dialog-close" type="button" aria-label="Close dialog">×</button></div>
+            <div class="form-grid">
+                <label>Name<input id="employee-name" type="text" maxlength="120" required></label>
+                <label>Age<input id="employee-age" type="number" min="1" max="120" required></label>
+                <label class="span-two">Email<input id="employee-email" type="email" maxlength="190" required></label>
+                <label>Job title<input id="employee-title" type="text" maxlength="120" value="Employee" required></label>
+                <label>Base salary (<span class="currency-label">INR</span>)<input id="employee-salary" type="number" min="0" step="0.01" value="0" required></label>
+            </div>
+            <p class="form-error" id="employee-form-error" role="alert"></p>
+            <div class="modal-actions"><button class="button button-secondary" id="employee-dialog-cancel" type="button">Cancel</button><button class="button button-primary" type="submit">Save employee</button></div>
+        </form>
+    </dialog>
+
+    <dialog class="modal payslip-modal" id="payslip-dialog" aria-labelledby="payslip-title">
+        <article class="payslip-sheet" id="payslip-sheet"></article>
+        <div class="modal-actions payslip-actions"><button class="button button-secondary" id="payslip-close" type="button">Close</button><button class="button button-primary" id="payslip-print" type="button">Print payslip</button></div>
+    </dialog>
+</body>
+</html>
